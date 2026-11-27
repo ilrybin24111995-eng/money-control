@@ -131,6 +131,10 @@ footer {
   border-top: 1px solid var(--border);
   background: #fff;
 }
+.views { margin-top: 6px; }
+.feedback { margin-top: 22px; font-size: 15px; }
+.feedback a { color: var(--accent); text-decoration: none; }
+.feedback a:hover { text-decoration: underline; }
 
 @media (max-width: 600px) {
   .hero h1 { font-size: 30px; }

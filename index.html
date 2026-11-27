@@ -23,8 +23,8 @@
   <p class="lead">Импортируйте банковскую выписку — и приложение само разложит траты по категориям,
     найдёт «утечки» и посчитает, сколько осталось до зарплаты.</p>
   <div class="hero-actions">
-    <a class="btn primary big" href="download/money-control-portable.zip">Скачать программу (бесплатно)</a>
-    <a class="btn ghost big" href="app/index.html">Попробовать в браузере</a>
+    <a class="btn primary big" href="download/money-control-portable.zip" onclick="count('mc-download')">Скачать программу (бесплатно)</a>
+    <a class="btn ghost big" href="app/index.html" onclick="count('mc-web')">Попробовать в браузере</a>
   </div>
   <p class="micro">Без регистрации · Без интернета · Данные не покидают ваш компьютер</p>
 </section>
@@ -99,14 +99,25 @@
 <section class="cta">
   <div class="wrap">
     <h2>Узнайте, куда уходят ваши деньги</h2>
-    <a class="btn primary big" href="download/money-control-portable.zip">Скачать бесплатно</a>
+    <a class="btn primary big" href="download/money-control-portable.zip" onclick="count('mc-download')">Скачать бесплатно</a>
     <p class="micro">Размер ~60 КБ · Windows, macOS, Linux — нужен только браузер</p>
+    <p class="feedback">
+      <a href="https://github.com/ilrybin24111995-eng/money-control/issues/new" target="_blank" rel="noopener">💬 Есть отзыв, вопрос или идея? Напишите нам — читаем всё</a>
+    </p>
   </div>
 </section>
 
 <footer>
   <p>«Деньги под контролем» — приложение для личного учёта расходов. Не является финансовым советом.</p>
+  <p class="views">Просмотров страницы: <img src="https://hits.sh/ilrybin24111995-eng.github.io/mc-site.svg" alt="счётчик просмотров" style="height:18px;vertical-align:middle"></p>
 </footer>
+
+<script>
+function count(path) {
+  var i = new Image();
+  i.src = 'https://hits.sh/ilrybin24111995-eng.github.io/' + path + '.svg?r=' + Date.now();
+}
+</script>
 
 </body>
 </html>
