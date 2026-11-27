@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Деньги под контролем</title>
+  <link rel="icon" type="image/x-icon" href="icon.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">₽</span>
+      <div>
+        <h1>Деньги под контролем</h1>
+        <p class="subtitle">Все данные хранятся только на этом компьютере</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="ops">Операции</button>
+      <button class="tab-btn" data-tab="import">Импорт</button>
+      <button class="tab-btn" data-tab="analysis">Анализ</button>
+      <button class="tab-btn" data-tab="budget">Бюджет</button>
+      <button class="tab-btn" data-tab="data">Данные</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Дашборд -->
+    <section class="dashboard" id="dashboard">
+      <div class="card">
+        <div class="card-label">Расходы за месяц</div>
+        <div class="card-value danger" id="dash-expense">0 ₽</div>
+        <div class="card-sub" id="dash-expense-ops">0 операций</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Доходы за месяц</div>
+        <div class="card-value success" id="dash-income">0 ₽</div>
+        <div class="card-sub" id="dash-income-ops">0 операций</div>
+      </div>
+      <div class="card">
+        <div class="card-label">До зарплаты</div>
+        <div class="card-value" id="dash-payday">—</div>
+        <div class="card-sub" id="dash-payday-sub">укажите зарплату в «Бюджет»</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Лимит трат в день</div>
+        <div class="card-value" id="dash-daily">—</div>
+        <div class="card-sub" id="dash-daily-sub">укажите зарплату в «Бюджет»</div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Операции -->
+    <section class="tab active" id="tab-ops">
+      <div class="two-col">
+        <div class="card">
+          <h2>Добавить операцию</h2>
+          <form id="op-form">
+            <div class="row">
+              <label class="radio"><input type="radio" name="op-type" value="expense" checked> Расход</label>
+              <label class="radio"><input type="radio" name="op-type" value="income"> Доход</label>
+            </div>
+            <div class="field">
+              <label for="op-amount">Сумма, ₽</label>
+              <input type="number" id="op-amount" min="0.01" step="0.01" placeholder="Например, 350" required>
+            </div>
+            <div class="field">
+              <label for="op-date">Дата</label>
+              <input type="date" id="op-date" required>
+            </div>
+            <div class="field">
+              <label for="op-category">Категория</label>
+              <select id="op-category"></select>
+            </div>
+            <div class="field">
+              <label for="op-note">Заметка (необязательно)</label>
+              <input type="text" id="op-note" maxlength="120" placeholder="Например, кофе с коллегами">
+            </div>
+            <button type="submit" class="btn primary">Добавить</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>История операций</h2>
+            <div class="controls">
+              <input type="month" id="ops-month" title="Месяц">
+              <button id="btn-delete-op" class="btn small" title="Удалить выбранную">Удалить выбранную</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="ops-table">
+              <thead>
+                <tr><th></th><th>Дата</th><th>Категория</th><th>Заметка</th><th class="num">Сумма</th></tr>
+              </thead>
+              <tbody id="ops-tbody"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="ops-empty">Пока нет операций — добавьте первую выше или импортируйте выписку.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Импорт -->
+    <section class="tab" id="tab-import">
+      <div class="card">
+        <h2>Импорт банковской выписки (CSV)</h2>
+        <p>Поддерживаются выписки <b>Т-Банка</b> и <b>Сбербанка</b>. Файл обрабатывается локально — в интернет ничего не отправляется.</p>
+        <div class="drop" id="drop-zone">
+          <p>Перетащите файл сюда или</p>
+          <label class="btn primary file-btn">Выбрать файл<input type="file" id="csv-file" accept=".csv" hidden></label>
+        </div>
+        <p class="hint">Как получить: Т-Банк — приложение → «Операции» → «Выгрузить» (CSV). Сбер — «Сбербанк Онлайн» → История операций → «Выгрузить в CSV/Excel».</p>
+        <div id="import-result"></div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Анализ -->
+    <section class="tab" id="tab-analysis">
+      <div class="card">
+        <div class="card-head">
+          <h2>Куда уходят деньги</h2>
+          <input type="month" id="analysis-month" title="Месяц">
+        </div>
+        <div class="two-col">
+          <div>
+            <canvas id="chart" width="360" height="300"></canvas>
+          </div>
+          <div>
+            <table class="plain" id="cat-table">
+              <thead><tr><th>Категория</th><th class="num">Сумма</th><th class="num">%</th></tr></thead>
+              <tbody id="cat-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="two-col" style="margin-top:16px">
+          <div class="card inner">
+            <h3>Крупнейшие траты</h3>
+            <ol id="top-list" class="plain-list"></ol>
+          </div>
+          <div class="card inner">
+            <h3>«Утечки» — мелкие частые траты</h3>
+            <p class="hint">Кафе, развлечения, маркетплейсы и подписки мельче 500 ₽ (3+ раза в месяц).</p>
+            <div id="leaks-box"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Бюджет -->
+    <section class="tab" id="tab-budget">
+      <div class="card">
+        <h2>Мой бюджет</h2>
+        <form id="settings-form">
+          <div class="field">
+            <label for="set-salary">Зарплата в месяц, ₽</label>
+            <input type="number" id="set-salary" min="0" step="100" placeholder="Например, 45000">
+          </div>
+          <div class="field">
+            <label for="set-payday">День зарплаты (1–31)</label>
+            <input type="number" id="set-payday" min="1" max="31" placeholder="Например, 25">
+          </div>
+          <button type="submit" class="btn primary">Сохранить</button>
+        </form>
+        <div class="budget-status" id="budget-status"></div>
+      </div>
+    </section>
+
+    <!-- Вкладка: Данные -->
+    <section class="tab" id="tab-data">
+      <div class="card">
+        <h2>Ваши данные</h2>
+        <p>Всё хранится в браузере на этом компьютере (localStorage). Регулярно делайте резервную копию.</p>
+        <div class="row">
+          <button class="btn" id="btn-export">Скачать копию (JSON)</button>
+          <label class="btn file-btn">Загрузить копию<input type="file" id="json-file" accept=".json" hidden></label>
+          <button class="btn danger-outline" id="btn-reset">Очистить все данные</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>«Деньги под контролем» — локальное приложение. Данные не покидают ваш компьютер.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
