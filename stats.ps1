@@ -33,6 +33,15 @@ foreach ($rel in $rels) {
     foreach ($a in @($rel.assets)) { $ghDownloads += [int]$a.download_count }
 }
 
+$ghExe = 'C:\Users\Ilyxa\agenthere-tools\gh\gh.exe'
+$viewsCount = ''; $viewsUniq = ''; $clonesCount = ''; $clonesUniq = ''
+try {
+    $tv = (& $ghExe api repos/ilrybin24111995-eng/money-control/traffic/views 2>$null | Out-String | ConvertFrom-Json)
+    $tc = (& $ghExe api repos/ilrybin24111995-eng/money-control/traffic/clones 2>$null | Out-String | ConvertFrom-Json)
+    if ($null -ne $tv) { $viewsCount = [int]$tv.count; $viewsUniq = [int]$tv.uniques }
+    if ($null -ne $tc) { $clonesCount = [int]$tc.count; $clonesUniq = [int]$tc.uniques }
+} catch { }
+
 $state = $null
 if (Test-Path -LiteralPath $statePath) {
     try { $state = Get-Content -LiteralPath $statePath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $state = $null }
@@ -72,11 +81,11 @@ $newState = [ordered]@{
         'mc-web'      = @{ last_raw = $rawWeb }
         'mc-download' = @{ last_raw = $rawDl }
     }
-    github = @{ downloads = $ghDownloads; stars = $stars; forks = $forks; open_issues = $issues }
+    github = @{ downloads = $ghDownloads; stars = $stars; forks = $forks; open_issues = $issues; views_14d = $viewsCount; views_uniq_14d = $viewsUniq; clones_14d = $clonesCount; clones_uniq_14d = $clonesUniq }
 }
 $newState | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $statePath -Encoding UTF8
 
-$header = 'date,mc_site_raw,mc_site_organic,mc_web_raw,mc_web_organic,mc_download_raw,mc_download_organic,gh_downloads,stars,forks,issues'
+$header = 'date,mc_site_raw,mc_site_organic,mc_web_raw,mc_web_organic,mc_download_raw,mc_download_organic,gh_downloads,stars,forks,issues,gh_views_14d,gh_views_uniques_14d,gh_clones_14d,gh_clones_uniques_14d'
 if (-not (Test-Path -LiteralPath $historyPath)) {
     Set-Content -LiteralPath $historyPath -Value $header -Encoding UTF8
 }
@@ -86,7 +95,8 @@ $line = @(
     $rawSite, (Fmt $orgSite),
     $rawWeb, (Fmt $orgWeb),
     $rawDl, (Fmt $orgDl),
-    $ghDownloads, $stars, $forks, $issues
+    $ghDownloads, $stars, $forks, $issues,
+    $viewsCount, $viewsUniq, $clonesCount, $clonesUniq
 ) -join ','
 Add-Content -LiteralPath $historyPath -Value $line -Encoding UTF8
 
@@ -101,3 +111,7 @@ Write-Output ("gh_downloads=" + $ghDownloads)
 Write-Output ("stars=" + $stars)
 Write-Output ("forks=" + $forks)
 Write-Output ("issues=" + $issues)
+Write-Output ("gh_views_14d=" + $viewsCount)
+Write-Output ("gh_views_uniques_14d=" + $viewsUniq)
+Write-Output ("gh_clones_14d=" + $clonesCount)
+Write-Output ("gh_clones_uniques_14d=" + $clonesUniq)
